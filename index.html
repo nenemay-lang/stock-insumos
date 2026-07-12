@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stock de Insumos · Control por sector</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand__mark">SI</span>
+      <div class="brand__text">
+        <strong>Stock de Insumos</strong>
+        <small>Control de sector</small>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav">
+      <button class="nav__item is-active" data-view="dashboard">
+        <span class="nav__icon">◧</span> Panel
+      </button>
+      <button class="nav__item" data-view="insumos">
+        <span class="nav__icon">▤</span> Insumos
+      </button>
+      <button class="nav__item" data-view="movimiento">
+        <span class="nav__icon">⇄</span> Registrar movimiento
+      </button>
+      <button class="nav__item" data-view="historial">
+        <span class="nav__icon">≣</span> Historial
+      </button>
+      <button class="nav__item" data-view="reportes">
+        <span class="nav__icon">▥</span> Reportes por sector
+      </button>
+      <button class="nav__item" data-view="config">
+        <span class="nav__icon">⚙</span> Configuración
+      </button>
+    </nav>
+
+    <div class="sidebar__foot">
+      <div class="user-tag">
+        <label for="usuarioActivo">Operador actual</label>
+        <input id="usuarioActivo" type="text" placeholder="Tu nombre" autocomplete="off">
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <header class="topbar">
+      <h1 id="viewTitle">Panel general</h1>
+      <div class="topbar__alert" id="topAlertBadge" hidden>
+        <span class="dot"></span>
+        <span id="topAlertText"></span>
+      </div>
+    </header>
+
+    <!-- DASHBOARD -->
+    <section class="view is-active" id="view-dashboard">
+      <div class="kpis" id="kpis"></div>
+
+      <div class="panel">
+        <div class="panel__head">
+          <h2>Estado del stock</h2>
+          <span class="panel__hint">Nivel actual frente al mínimo definido</span>
+        </div>
+        <div class="stock-grid" id="stockGrid"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel__head">
+          <h2>Últimos movimientos</h2>
+        </div>
+        <table class="table" id="lastMoves">
+          <thead>
+            <tr><th>Fecha</th><th>Tipo</th><th>Insumo</th><th>Cant.</th><th>Sector</th><th>Operador</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- INSUMOS -->
+    <section class="view" id="view-insumos">
+      <div class="panel">
+        <div class="panel__head">
+          <h2>Nuevo insumo</h2>
+          <span class="panel__hint">Definí el nombre, unidad y stock mínimo de alerta</span>
+        </div>
+        <form class="form form--grid" id="formInsumo">
+          <label>Nombre
+            <input type="text" name="nombre" placeholder="Ej: Resma A4" required>
+          </label>
+          <label>Categoría
+            <input type="text" name="categoria" placeholder="Ej: Papelería" list="categoriasList">
+            <datalist id="categoriasList"></datalist>
+          </label>
+          <label>Unidad
+            <input type="text" name="unidad" placeholder="Ej: unidad, resma, caja" required>
+          </label>
+          <label>Stock inicial
+            <input type="number" name="stockInicial" min="0" step="1" value="0" required>
+          </label>
+          <label>Stock mínimo (alerta)
+            <input type="number" name="stockMinimo" min="0" step="1" value="0" required>
+          </label>
+          <button type="submit" class="btn btn--primary">Guardar insumo</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="panel__head">
+          <h2>Insumos cargados</h2>
+          <input type="search" id="buscarInsumo" placeholder="Buscar…" class="search">
+        </div>
+        <table class="table" id="tablaInsumos">
+          <thead>
+            <tr><th>Insumo</th><th>Categoría</th><th>Unidad</th><th>Stock actual</th><th>Mínimo</th><th>Estado</th><th></th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- MOVIMIENTO -->
+    <section class="view" id="view-movimiento">
+      <div class="panel panel--narrow">
+        <div class="panel__head">
+          <h2>Registrar movimiento</h2>
+          <span class="panel__hint">Cada movimiento actualiza el stock al instante</span>
+        </div>
+
+        <div class="segmented" id="tipoMovimiento">
+          <button type="button" class="segmented__btn is-active" data-tipo="entrada">Entrada</button>
+          <button type="button" class="segmented__btn" data-tipo="salida">Salida</button>
+        </div>
+
+        <form class="form" id="formMovimiento">
+          <label>Insumo
+            <select name="insumoId" id="selectInsumoMov" required></select>
+          </label>
+          <label>Cantidad
+            <input type="number" name="cantidad" min="1" step="1" required>
+          </label>
+          <label id="labelSector">Sector que retira
+            <input type="text" name="sector" id="inputSector" list="sectoresList" placeholder="Ej: Recepción" required>
+            <datalist id="sectoresList"></datalist>
+          </label>
+          <label>Nota (opcional)
+            <input type="text" name="nota" placeholder="Ej: Pedido urgente, reposición mensual…">
+          </label>
+          <button type="submit" class="btn btn--primary">Confirmar movimiento</button>
+          <p class="form__msg" id="movMsg"></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- HISTORIAL -->
+    <section class="view" id="view-historial">
+      <div class="panel">
+        <div class="panel__head">
+          <h2>Historial auditable</h2>
+          <span class="panel__hint">Quién movió qué, cuándo y desde qué sector</span>
+        </div>
+        <div class="filters">
+          <label>Insumo
+            <select id="filtroInsumo"><option value="">Todos</option></select>
+          </label>
+          <label>Sector
+            <select id="filtroSector"><option value="">Todos</option></select>
+          </label>
+          <label>Tipo
+            <select id="filtroTipo">
+              <option value="">Todos</option>
+              <option value="entrada">Entrada</option>
+              <option value="salida">Salida</option>
+            </select>
+          </label>
+          <label>Desde
+            <input type="date" id="filtroDesde">
+          </label>
+          <label>Hasta
+            <input type="date" id="filtroHasta">
+          </label>
+          <button class="btn btn--ghost" id="limpiarFiltros">Limpiar</button>
+        </div>
+        <table class="table" id="tablaHistorial">
+          <thead>
+            <tr><th>Fecha</th><th>Tipo</th><th>Insumo</th><th>Cantidad</th><th>Sector</th><th>Operador</th><th>Nota</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- REPORTES -->
+    <section class="view" id="view-reportes">
+      <div class="panel">
+        <div class="panel__head">
+          <h2>Consumo por sector</h2>
+          <span class="panel__hint">Suma de salidas registradas por sector</span>
+        </div>
+        <div class="filters">
+          <label>Desde
+            <input type="date" id="repDesde">
+          </label>
+          <label>Hasta
+            <input type="date" id="repHasta">
+          </label>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="chartSectores" height="110"></canvas>
+        </div>
+        <table class="table" id="tablaReporte">
+          <thead><tr><th>Sector</th><th>Unidades retiradas</th><th>Insumo más consumido</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CONFIG -->
+    <section class="view" id="view-config">
+      <div class="panel panel--narrow">
+        <div class="panel__head">
+          <h2>Copia de seguridad</h2>
+          <span class="panel__hint">Los datos viven en este navegador. Exportá seguido.</span>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn--primary" id="btnExportar">Exportar datos (.json)</button>
+          <label class="btn btn--ghost file-btn">
+            Importar datos
+            <input type="file" id="inputImportar" accept="application/json" hidden>
+          </label>
+        </div>
+        <p class="hint-text">Importar reemplaza todo lo cargado actualmente en este navegador.</p>
+      </div>
+
+      <div class="panel panel--narrow">
+        <div class="panel__head">
+          <h2>Zona de riesgo</h2>
+        </div>
+        <button class="btn btn--danger" id="btnReset">Borrar todos los datos</button>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
